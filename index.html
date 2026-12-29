@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>The Connection · Del fuego al píxel</title>
+<title>The Connection · Vitrales</title>
 <link rel="icon" href="arte/portada.webp">
 <style>
 @font-face{font-family:Tapa;src:url(arte/tapa.woff2)}
@@ -8,7 +8,7 @@
 html,body{margin:0;height:100%;background:#151232;overflow:hidden;font-family:Tapa,sans-serif;color:#FFFDF5;touch-action:none;user-select:none;-webkit-user-select:none}
 #ar{position:fixed;inset:0;overflow:hidden}
 #ini{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;background:#151232;transition:opacity .7s;z-index:5;padding:6vw;text-align:center}
-#ini img{width:min(72vw,48vh);border-radius:6px}
+#ini img{width:min(62vw,44vh);border-radius:6px}
 #ini p{margin:0;font-size:clamp(20px,5.6vw,30px);line-height:1.25}
 #ini small{display:block;font-size:.66em;opacity:.8;margin-top:.5em}
 #dice{position:fixed;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom));text-align:center;font-size:clamp(17px,4.8vw,26px);padding:0 8vw;opacity:0;transition:opacity .6s;pointer-events:none;z-index:4;text-shadow:0 0 6px #1A1236,0 0 14px #1A1236}
@@ -17,19 +17,19 @@ html,body{margin:0;height:100%;background:#151232;overflow:hidden;font-family:Ta
 </head><body>
 <div id="ar"></div>
 <div id="dice"></div>
-<div id="ini"><img src="arte/portada.webp" alt="Portada de la caja Del fuego al píxel"><p id="tx">Tocá para encender el fuego<small>Después apuntá la cámara a la tapa de la caja</small></p></div>
+<div id="ini"><img src="arte/portada.webp" alt="Portada de Vitrales"><p id="tx">Tocá para empezar<small>Después apuntá la cámara a la tapa del libro</small></p></div>
 <script type="module">
 import * as THREE from 'three';
 import { MindARThree } from './lib/mindar-image-three.prod.js';
-import { crearCaverna } from './caverna.js?v=4';
+import { crearVitral } from './vitral.js';
 import { crearSonido } from './sonido.js';
 const $ = i => document.getElementById(i), son = crearSonido(); let ya = false, cue = null, ve = false;
 const decir = s => { if (s) $('dice').textContent = s; $('dice').style.opacity = s ? 1 : 0; };
 $('ini').addEventListener('click', async () => {
-  if (ya) return; ya = true; son.iniciar(); $('tx').textContent = 'Encendiendo…';
+  if (ya) return; ya = true; son.iniciar(); $('tx').textContent = 'Abriendo…';
   try {
-    const m = new MindARThree({ container: $('ar'), imageTargetSrc: './portada.mind', maxTrack: 1, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: .0005, filterBeta: 8, missTolerance: 12, warmupTolerance: 3 });
-    const an = m.addAnchor(0); cue = await crearCaverna(an.group);
+    const m = new MindARThree({ container: $('ar'), imageTargetSrc: './vitrales.mind', maxTrack: 1, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: .0005, filterBeta: 8, missTolerance: 12, warmupTolerance: 3 });
+    const an = m.addAnchor(0); cue = await crearVitral(an.group);
     an.onTargetFound = () => { ve = true; if (perdida > 4) cue.reiniciar(); perdida = 0; };
     an.onTargetLost = () => { ve = false; };
     let perdida = 99; await m.start(); m.renderer.setPixelRatio(Math.min(2, devicePixelRatio)); m.resize?.();
@@ -37,7 +37,7 @@ $('ini').addEventListener('click', async () => {
     const ck = new THREE.Clock();
     m.renderer.setAnimationLoop(() => {
       const dt = ck.getDelta(); if (ve) cue.avanzar(dt); else perdida += dt;
-      son.seguir(ve, cue.U); decir(!ve ? 'Apuntá a la tapa de la caja' : '');
+      son.seguir(ve, cue.U); decir(!ve ? 'Apuntá a la tapa del libro' : '');
       m.renderer.render(m.scene, m.camera);
     });
   } catch (e) { console.error(e); ya = false; $('tx').innerHTML = 'No pude abrir la cámara<small>Dale permiso a la cámara en el navegador y tocá de nuevo</small>'; }
